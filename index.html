@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MR. RACER 3D</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+  <div id="nametags-layer" class="hidden"></div>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 1: FIRST STARTUP SETUP (ENTER USERNAME)            -->
+  <!-- ========================================================= -->
+  <section id="win-setup" class="window hidden">
+    <div class="setup-backdrop"><div class="speed-lines"></div></div>
+    <div class="setup-card glass-panel">
+      <div class="brand-badge">APEX EDITION</div>
+      <h1 class="brand-title">MR. <span>RACER</span></h1>
+      <p class="setup-subtitle">First-time driver registration. Enter your callsign to enter the garage.</p>
+      <form id="setup-form" autocomplete="off">
+        <label class="field-label" for="username-input">DRIVER USERNAME</label>
+        <input id="username-input" type="text" maxlength="16" minlength="2" placeholder="e.g. TurboGhost" required />
+        <div id="setup-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary btn-glow btn-large">
+          ENTER GARAGE <span class="arrow">→</span>
+        </button>
+      </form>
+      <div class="setup-footer-note">Saved locally — you will only see this setup on first launch.</div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 2: GARAGE (CAR SELECT, CUSTOMIZATION, MODE, PLAY)  -->
+  <!-- ========================================================= -->
+  <section id="win-garage" class="window hidden">
+    <header class="garage-topbar">
+      <div class="topbar-left">
+        <div class="logo-compact">MR. <span>RACER</span></div>
+        <div class="driver-chip">
+          <span class="driver-dot"></span>
+          <span id="garage-driver-name">Driver</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div id="showroom-car-title" class="showroom-title">VIPER GT</div>
+        <div id="showroom-car-class" class="showroom-class">AMERICAN MUSCLE SUPERCAR</div>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-garage-mute" class="icon-btn" title="Toggle Audio">🔊</button>
+        <button id="btn-edit-name" class="icon-btn text-btn" title="Change Username">✎</button>
+      </div>
+    </header>
+
+    <aside class="garage-left glass-panel">
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="customize">CUSTOMIZE</button>
+        <button class="tab-btn" data-tab="specs">SPECS</button>
+      </div>
+
+      <div id="tab-customize" class="tab-content active">
+        <div class="custom-group">
+          <div class="custom-label">PAINT COLOR</div>
+          <div class="swatch-row" id="paint-swatches"></div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">FINISH</div>
+          <div class="pill-row" id="finish-options">
+            <button class="pill active" data-finish="gloss">Gloss</button>
+            <button class="pill" data-finish="metallic">Metallic</button>
+            <button class="pill" data-finish="matte">Matte</button>
+          </div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">RIM STYLE</div>
+          <div class="pill-row" id="rim-options">
+            <button class="pill active" data-rim="five">5-Spoke</button>
+            <button class="pill" data-rim="multi">Multi</button>
+            <button class="pill" data-rim="aero">Aero</button>
+            <button class="pill" data-rim="mesh">Mesh</button>
+          </div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">RIM COLOR</div>
+          <div class="swatch-row small" id="rim-color-swatches"></div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">SPOILER</div>
+          <div class="pill-row" id="spoiler-options">
+            <button class="pill active" data-spoiler="stock">Stock</button>
+            <button class="pill" data-spoiler="lip">Lip</button>
+            <button class="pill" data-spoiler="gt">GT Wing</button>
+            <button class="pill" data-spoiler="aero">Aero</button>
+          </div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">RACING STRIPE</div>
+          <div class="stripe-row">
+            <button id="stripe-toggle" class="pill active">Stripe: ON</button>
+            <div class="swatch-row inline" id="stripe-color-swatches"></div>
+          </div>
+        </div>
+        <div class="custom-group">
+          <div class="custom-label">UNDERGLOW / NITRO</div>
+          <div class="swatch-row small" id="glow-swatches"></div>
+          <div class="pill-row" id="glow-mode-options" style="margin-top:6px;">
+            <button class="pill small" data-glowmode="solid">Solid</button>
+            <button class="pill small active" data-glowmode="pulse">Pulse</button>
+            <button class="pill small" data-glowmode="rainbow">RGB</button>
+            <button class="pill small" data-glowmode="strobe">Strobe</button>
+            <button class="pill small" data-glowmode="nitro">Nitro</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-specs" class="tab-content">
+        <p id="car-desc" class="car-desc"></p>
+        <div class="stats-list">
+          <div class="stat-row">
+            <div class="stat-head"><span>TOP SPEED</span><span id="stat-speed-val">320 KM/H</span></div>
+            <div class="stat-bar"><div id="stat-speed-fill" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>ACCELERATION</span><span id="stat-accel-val">88</span></div>
+            <div class="stat-bar"><div id="stat-accel-fill" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>HANDLING</span><span id="stat-hand-val">84</span></div>
+            <div class="stat-bar"><div id="stat-hand-fill" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>DRIFT</span><span id="stat-drift-val">82</span></div>
+            <div class="stat-bar"><div id="stat-drift-fill" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>NITRO</span><span id="stat-nitro-val">85</span></div>
+            <div class="stat-bar"><div id="stat-nitro-fill" class="stat-fill"></div></div>
+          </div>
+        </div>
+        <div class="specs-hint">Drag anywhere on the car to orbit the camera.</div>
+      </div>
+    </aside>
+
+    <aside class="garage-right glass-panel">
+      <div class="panel-heading">SELECT MODE</div>
+      <div class="mode-list" id="mode-list">
+        <button class="mode-card active" data-mode="bots">
+          <div class="mode-icon">🤖</div>
+          <div class="mode-info">
+            <div class="mode-name">BOTS</div>
+            <div class="mode-sub">Race against AI drivers</div>
+          </div>
+        </button>
+        <button class="mode-card" data-mode="lone">
+          <div class="mode-icon">🏎️</div>
+          <div class="mode-info">
+            <div class="mode-name">LONE</div>
+            <div class="mode-sub">Solo time attack & cruise</div>
+          </div>
+        </button>
+        <button class="mode-card" data-mode="multiplayer">
+          <div class="mode-icon">🌐</div>
+          <div class="mode-info">
+            <div class="mode-name">MULTIPLAYER</div>
+            <div class="mode-sub">Host or join a live room</div>
+          </div>
+        </button>
+      </div>
+
+      <div id="mode-opt-bots" class="mode-subpanel">
+        <div class="custom-label">OPPONENTS & DIFFICULTY</div>
+        <div class="pill-row">
+          <button class="pill active" data-botcount="5">5 Bots</button>
+          <button class="pill" data-botcount="3">3 Bots</button>
+          <button class="pill" data-botcount="1">1 Bot</button>
+        </div>
+        <div class="pill-row" style="margin-top:8px;">
+          <button class="pill" data-diff="easy">Easy</button>
+          <button class="pill active" data-diff="medium">Medium</button>
+          <button class="pill" data-diff="hard">Hard</button>
+        </div>
+      </div>
+
+      <div id="mode-opt-multiplayer" class="mode-subpanel hidden">
+        <div class="mp-action-tabs">
+          <button id="mp-tab-create" class="pill active">MAKE ROOM</button>
+          <button id="mp-tab-join" class="pill">JOIN ROOM</button>
+        </div>
+
+        <div id="mp-pane-create" class="mp-pane">
+          <div class="custom-label">NEW ROOM CODE</div>
+          <div class="room-row">
+            <input id="mp-create-input" type="text" maxlength="10" placeholder="AUTO" />
+            <span id="mp-status-dot" class="mp-dot"></span>
+          </div>
+          <div class="mp-hint">As Host, press PLAY to choose the Open World or any of the 18 Racing Maps.</div>
+        </div>
+
+        <div id="mp-pane-join" class="mp-pane hidden">
+          <div class="custom-label">ENTER ROOM CODE</div>
+          <div class="room-row">
+            <input id="mp-join-input" type="text" maxlength="10" placeholder="e.g. R4821" />
+            <button id="btn-refresh-rooms" class="pill small" title="Refresh active rooms">↻</button>
+          </div>
+          <div id="mp-join-error" class="form-error hidden" style="margin-top:6px;"></div>
+          <div id="mp-rooms-list" class="mp-rooms-list"></div>
+          <div class="mp-hint">Joining locks you to the host's map & type for instant real-time multiplayer.</div>
+        </div>
+      </div>
+
+      <div class="play-wrap">
+        <button id="btn-garage-play" class="btn-primary btn-glow btn-play">
+          PLAY <span class="arrow">→</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="garage-bottom">
+      <div id="car-carousel" class="car-carousel"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 3: TYPE SELECTION (OPEN WORLD / 18 MAPS + RANDOM)  -->
+  <!-- ========================================================= -->
+  <section id="win-type" class="window hidden">
+    <div class="type-backdrop"><div class="speed-lines subtle"></div></div>
+    <div class="type-shell">
+      <header class="type-header">
+        <button id="btn-type-back" class="btn-ghost">← GARAGE</button>
+        <div class="type-summary">
+          <span id="type-car-pill" class="chip">VIPER GT</span>
+          <span id="type-mode-pill" class="chip accent">BOTS</span>
+          <span id="type-room-pill" class="chip hidden">ROOM: R1234</span>
+        </div>
+      </header>
+
+      <!-- HOST / SOLO / BOTS FULL SELECTOR -->
+      <div id="type-host-view">
+        <h2 class="type-title">CHOOSE <span>TYPE & MAP</span></h2>
+
+        <div class="type-mode-switch">
+          <button id="tab-type-world" class="type-switch-btn active">🌍 OPEN WORLD (100×)</button>
+          <button id="tab-type-track" class="type-switch-btn">🏁 RACING TRACKS (18 MAPS)</button>
+        </div>
+
+        <!-- Open World Pane -->
+        <div id="pane-openworld" class="type-pane glass-panel">
+          <div class="world-hero-grid">
+            <div class="type-preview large">
+              <canvas id="preview-openworld" width="460" height="280"></canvas>
+              <div class="preview-badge">SINGLE PERSISTENT MEGA WORLD • 100× AREA</div>
+            </div>
+            <div class="world-hero-info">
+              <h3>TITAN BAY MEGA ISLAND</h3>
+              <p>An enormous 8,800 × 8,800 unit island with solid hitboxes on every single building, tree, rock, shipping container, hangar, bridge tower & lighthouse.</p>
+              <div class="type-tags">
+                <span>Metropolis City</span>
+                <span>Coastal Super-Highway</span>
+                <span>Alpine Snow Pass</span>
+                <span>Desert Canyon</span>
+                <span>Airfield Drag Strip</span>
+                <span>Mega Port Arena</span>
+              </div>
+              <button id="btn-launch-world" class="btn-primary btn-glow btn-large" style="margin-top:20px;">
+                DRIVE OPEN WORLD →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Racing Track 18-Map Selector Pane -->
+        <div id="pane-track" class="type-pane hidden">
+          <div class="track-selector-layout">
+            <!-- Left: Live selected map preview + controls -->
+            <div class="track-hero-card glass-panel">
+              <div class="type-preview">
+                <canvas id="preview-track" width="420" height="210"></canvas>
+                <div class="preview-badge" id="preview-track-biome">SUNSET COAST</div>
+                <button id="btn-reroll-track" class="reroll-btn" title="Re-roll shape variation">↻ VARIANT</button>
+              </div>
+              <div class="type-body">
+                <h3 id="preview-track-name">Coastal Driftway</h3>
+                <p id="preview-track-desc">Wide oceanfront sweepers built for sustained high-speed drifts.</p>
+                <div class="track-meta-row">
+                  <div class="track-meta"><span class="m-lbl">GRIP</span><strong id="meta-grip">HIGH</strong></div>
+                  <div class="track-meta"><span class="m-lbl">LENGTH</span><strong id="meta-length">1.8 km</strong></div>
+                  <div class="track-meta"><span class="m-lbl">LAPS</span>
+                    <div class="lap-pills" id="lap-options">
+                      <button class="pill small" data-laps="1">1</button>
+                      <button class="pill small active" data-laps="3">3</button>
+                      <button class="pill small" data-laps="5">5</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="type-footer">
+                <button id="btn-launch-track" class="btn-primary btn-glow btn-wide">START RACE →</button>
+              </div>
+            </div>
+
+            <!-- Right: All 18 Maps + Random -->
+            <div class="map-grid-panel glass-panel">
+              <div class="map-grid-head">SELECT MAP (18 TRACKS + RANDOM)</div>
+              <div id="map-grid" class="map-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUEST LOCKED ROOM VIEW (ONLY PLAY IN SAME MAP!) -->
+      <div id="type-guest-view" class="hidden">
+        <div class="guest-lock-card glass-panel">
+          <div class="brand-badge">🔒 ROOM LOCKED BY HOST</div>
+          <h2 class="guest-room-title" id="guest-room-code">ROOM R4821</h2>
+          <p class="guest-host-line">Hosted by <strong id="guest-host-name">Host</strong> • Live Real-Time Multiplayer</p>
+          <div class="guest-map-preview">
+            <canvas id="preview-guest" width="440" height="220"></canvas>
+          </div>
+          <div class="guest-specs">
+            <div><span class="m-lbl">TYPE</span><strong id="guest-type-val">RACING TRACK</strong></div>
+            <div><span class="m-lbl">MAP</span><strong id="guest-map-val">Glacier Ice Ring</strong></div>
+            <div><span class="m-lbl">LAPS</span><strong id="guest-laps-val">3</strong></div>
+          </div>
+          <button id="btn-guest-launch" class="btn-primary btn-glow btn-large">
+            JOIN RACE NOW →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- WINDOW 4: PLAYING (3D HUD + 6 CAMERAS + MINIMAP)          -->
+  <!-- ========================================================= -->
+  <section id="win-playing" class="window hidden">
+    <div class="hud-topleft">
+      <div id="hud-race-panel" class="hud-card">
+        <div class="hud-pos"><span id="hud-pos-num">1</span><small id="hud-pos-suf">ST</small><span class="hud-pos-total" id="hud-pos-total">/ 6</span></div>
+        <div class="hud-div"></div>
+        <div class="hud-metric"><span class="hm-label">LAP</span><span class="hm-val" id="hud-lap">1 / 3</span></div>
+        <div class="hud-metric"><span class="hm-label">TIME</span><span class="hm-val mono" id="hud-time">00:00.0</span></div>
+        <div class="hud-metric"><span class="hm-label">BEST</span><span class="hm-val mono" id="hud-best">--:--.-</span></div>
+      </div>
+
+      <div id="hud-world-panel" class="hud-card hidden">
+        <div class="world-zone-label">ZONE</div>
+        <div id="hud-zone" class="world-zone-name">METROPOLIS</div>
+        <div class="hud-div"></div>
+        <div class="hud-metric"><span class="hm-label">TOP</span><span class="hm-val mono" id="hud-topspeed">0</span></div>
+        <div class="hud-metric"><span class="hm-label">DRIFT</span><span class="hm-val mono accent-val" id="hud-drift">0</span></div>
+      </div>
+
+      <div class="hud-badges-row">
+        <div id="hud-surface-badge" class="hud-chip">ASPHALT</div>
+        <div id="hud-draft-badge" class="hud-chip draft hidden">SLIPSTREAM +</div>
+        <div id="hud-mp-badge" class="hud-mp-badge hidden">
+          <span class="mp-dot online" id="hud-mp-dot"></span>
+          <span id="hud-mp-text">ROOM: GLOBAL • 1 online</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-topright">
+      <div class="minimap-shell">
+        <canvas id="minimap-canvas" width="210" height="210"></canvas>
+        <div class="minimap-label" id="minimap-label">MINIMAP</div>
+      </div>
+      <div class="hud-quick-btns">
+        <button id="btn-hud-mapzoom" class="hud-mini-btn hidden" title="Toggle Full Map [Tab]">MAP</button>
+        <button id="btn-hud-mute" class="hud-mini-btn" title="Mute [M]">🔊</button>
+        <button id="btn-hud-respawn" class="hud-mini-btn" title="Reset [R]">↺</button>
+        <button id="btn-hud-pause" class="hud-mini-btn" title="Pause [Esc]">II</button>
+      </div>
+    </div>
+
+    <!-- Camera View Switcher Bar -->
+    <div id="hud-cam-bar" class="hud-cam-bar">
+      <button class="cam-pill active" data-cam="0">1 CHASE</button>
+      <button class="cam-pill" data-cam="1">2 3RD</button>
+      <button class="cam-pill" data-cam="2">3 1ST</button>
+      <button class="cam-pill" data-cam="3">4 HOOD</button>
+      <button class="cam-pill" data-cam="4">5 TOP</button>
+      <button class="cam-pill" data-cam="5">6 SHOW</button>
+    </div>
+
+    <div id="hud-toast" class="hud-toast hidden"></div>
+    <div id="hud-wrongway" class="hud-wrongway hidden">↺ WRONG WAY</div>
+    <div id="hud-countdown" class="hud-countdown hidden">3</div>
+
+    <div class="hud-controls">
+      <span><kbd>WASD</kbd> Drive</span>
+      <span><kbd>SPACE</kbd> Drift</span>
+      <span><kbd>SHIFT</kbd> Nitro</span>
+      <span><kbd>C</kbd>/<kbd>1-6</kbd> View</span>
+      <span><kbd>TAB</kbd> Map</span>
+      <span><kbd>R</kbd> Reset</span>
+    </div>
+
+    <div class="hud-speedo">
+      <svg class="speedo-arc" viewBox="0 0 180 120">
+        <path d="M 20 105 A 70 70 0 1 1 160 105" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round" />
+        <path id="rpm-arc-fill" d="M 20 105 A 70 70 0 1 1 160 105" fill="none" stroke="url(#rpmGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308" />
+        <defs>
+          <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00e5ff" />
+            <stop offset="65%" stop-color="#ffb300" />
+            <stop offset="100%" stop-color="#ff2d55" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="speedo-core">
+        <div id="hud-speed" class="speedo-num">0</div>
+        <div class="speedo-unit">KM/H</div>
+      </div>
+      <div id="hud-gear" class="speedo-gear">N</div>
+      <div class="nitro-wrap">
+        <span class="nitro-lbl">NITRO</span>
+        <div class="nitro-bar"><div id="hud-nitro-fill" class="nitro-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="overlay-pause" class="modal-overlay hidden">
+      <div class="modal-card glass-panel">
+        <h2>PAUSED</h2>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" class="btn-primary btn-glow">RESUME</button>
+          <button id="btn-pause-restart" class="btn-secondary">RESTART</button>
+          <button id="btn-pause-newtrack" class="btn-secondary hidden">RANDOM TRACK</button>
+          <button id="btn-pause-types" class="btn-ghost">SWITCH TYPE / MAP</button>
+          <button id="btn-pause-garage" class="btn-ghost">GARAGE</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-finish" class="modal-overlay hidden">
+      <div class="modal-card finish-card glass-panel">
+        <div class="finish-kicker">RACE COMPLETE</div>
+        <h2 id="finish-rank-title">1ST PLACE!</h2>
+        <div class="finish-sub">Total Time: <strong id="finish-total-time">01:24.3</strong> • Best Lap: <strong id="finish-best-lap">00:26.8</strong></div>
+        <div id="finish-standings" class="standings-list"></div>
+        <div class="modal-actions row">
+          <button id="btn-finish-retry" class="btn-secondary">RACE AGAIN</button>
+          <button id="btn-finish-newtrack" class="btn-primary btn-glow">RANDOM TRACK</button>
+          <button id="btn-finish-garage" class="btn-ghost">GARAGE</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
